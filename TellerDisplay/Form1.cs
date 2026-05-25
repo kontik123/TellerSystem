@@ -1,10 +1,12 @@
+using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
+using Shared;
+
 namespace TellerDisplay;
 
 public record DisplayConfig
 {
-    public string ServerIp { get; init; } = "127.0.0.1";
     public int SocketPort { get; init; } = 9000;
     public byte DisplayId { get; init; } = 1;
 }
@@ -36,9 +38,21 @@ public partial class Form1 : Form
         {
             try
             {
+                string? serverIp = await UDPClient.SearchForServerIp();
+
+                if (serverIp == null)
+                {
+                    Console.WriteLine("Server not found through UDP.");
+                    await Task.Delay(3000);
+                    continue;
+                }
+
                 using var client = new TcpClient();
 
-                await client.ConnectAsync(_displayConfig.ServerIp, _displayConfig.SocketPort);
+                await client.ConnectAsync(
+                    serverIp,
+                    _displayConfig.SocketPort
+                );
 
                 _client = client;
 
@@ -58,14 +72,24 @@ public partial class Form1 : Form
                 await stream.WriteAsync(helloPacket.ToBytes());
                 await stream.FlushAsync();
 
+                Console.WriteLine(
+                    $"Connected to server {serverIp}:{_displayConfig.SocketPort}"
+                );
+
                 while (true)
                 {
-                    byte[] data = await ReadExactlyAsync(stream, SocketPacket.Size);
+                    byte[] data = await ReadExactlyAsync(
+                        stream,
+                        SocketPacket.Size
+                    );
 
                     if (!SocketPacket.IsChecksumValid(data))
                         continue;
 
-                    SocketPacket packet = SocketPacket.FromBytes(data);
+                    SocketPacket? packet = SocketPacket.FromBytes(data);
+
+                    if (packet == null)
+                        continue;
 
                     if (!packet.IsCommandValid())
                         continue;
@@ -75,7 +99,10 @@ public partial class Form1 : Form
 
                     if (packet.Command == SocketCommand.CALL)
                     {
-                        UpdateDisplay(packet.TellerId, packet.CustomerNumber);
+                        UpdateDisplay(
+                            packet.TellerId,
+                            packet.CustomerNumber
+                        );
                     }
                 }
             }
@@ -87,14 +114,21 @@ public partial class Form1 : Form
         }
     }
 
-    private static async Task<byte[]> ReadExactlyAsync(NetworkStream stream, int size)
+    private static async Task<byte[]> ReadExactlyAsync(
+        NetworkStream stream,
+        int size
+    )
     {
         byte[] buffer = new byte[size];
         int offset = 0;
 
         while (offset < size)
         {
-            int read = await stream.ReadAsync(buffer, offset, size - offset);
+            int read = await stream.ReadAsync(
+                buffer,
+                offset,
+                size - offset
+            );
 
             if (read == 0)
                 throw new Exception("Disconnected from server");
@@ -118,20 +152,28 @@ public partial class Form1 : Form
 
     private static DisplayConfig LoadConfig()
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "display-config.json");
+        string path = Path.Combine(
+            AppContext.BaseDirectory,
+            "display-config.json"
+        );
 
         if (!File.Exists(path))
         {
             var defaultConfig = new DisplayConfig();
 
-            string json = JsonSerializer.Serialize(defaultConfig, new JsonSerializerOptions { WriteIndented = true });
-            
+            string json = JsonSerializer.Serialize(
+                defaultConfig,
+                new JsonSerializerOptions { WriteIndented = true }
+            );
+
             File.WriteAllText(path, json);
 
             return defaultConfig;
         }
 
         string fileJson = File.ReadAllText(path);
-        return JsonSerializer.Deserialize<DisplayConfig>(fileJson) ?? new DisplayConfig();
+
+        return JsonSerializer.Deserialize<DisplayConfig>(fileJson)
+            ?? new DisplayConfig();
     }
-}
+} 

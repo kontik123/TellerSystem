@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using Shared;
 namespace UdpSockets;
 public class UDPClient
 {

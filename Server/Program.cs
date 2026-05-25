@@ -8,6 +8,7 @@ using Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.UseUrls("https://0.0.0.0:7062");
 builder.Services.AddServices();
 
 var app = builder.Build();
@@ -20,7 +21,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+//Өгөгдлийн санг эхлүүлэх Bank.db sqlite file үйсгэж байх ёстой table-үүдийг нэмнэ.
 app.MapGet("/db/init", () =>
 {
     DB db = new();
@@ -28,7 +29,7 @@ app.MapGet("/db/init", () =>
 
     return Results.Ok();
 });
-
+//Үйлчлүүлэгчдийн жигсаалтыг цэвэрлэх
 app.MapGet("/customer/queue/clean", async (
     CustomerQueue queue) =>
 {

@@ -1,9 +1,10 @@
-﻿public static class SocketCommand
+namespace Shared;
+public static class SocketCommand
 {
     public const byte HELLO = 0x01;
-    public const byte HI = 0x02;
-    public const byte OK = 0x03;
-    public const byte CALL = 0x04;
+    public const byte HI    = 0x02;
+    public const byte OK    = 0x03;
+    public const byte CALL  = 0x04;
 }
 
 public class SocketPacket
@@ -34,9 +35,12 @@ public class SocketPacket
         return data;
     }
 
-    public static SocketPacket FromBytes(byte[] data)
+    public static SocketPacket? FromBytes(byte[] data)
     {
-        return new SocketPacket
+        if (!IsChecksumValid(data))
+            return null;
+
+        var packet = new SocketPacket
         {
             Command = data[0],
             DisplayId = data[1],
@@ -46,6 +50,11 @@ public class SocketPacket
             Key2 = data[5],
             Key3 = data[6]
         };
+
+        if (!packet.IsCommandValid())
+            return null;
+
+        return packet;
     }
 
     public static byte CalculateChecksum(byte[] data)

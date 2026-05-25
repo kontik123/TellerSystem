@@ -5,5 +5,9 @@
   <Project Path="Repository/Repository.csproj" />
   <Project Path="Server/Server.csproj" />
   <Project Path="Shared/Shared.csproj" />
+  <Project Path="TellerApp/TellerApp.csproj" Id="3291d2e2-ca7c-42cd-bcfc-75fc34517f05">
+    <Platform Project="x64" />
+    <Deploy />
+  </Project>
   <Project Path="TellerDisplay/TellerDisplay.csproj" />
 </Solution>

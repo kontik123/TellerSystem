@@ -20,7 +20,7 @@ public interface IAccountRepository
     Task UpdateBalance(
         int customerId,
         string accountNumber,
-        int balance
+        double balance
     );
 
     Task DeleteAccount(

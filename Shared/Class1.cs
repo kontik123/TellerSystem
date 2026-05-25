@@ -17,14 +17,13 @@ public record AddCustomerRequest(
 
 public record AddAccountRequest(
     int CustomerId,
-    string AccountNumber,
     string AccountType
 );
 
 public record ChangeBalanceRequest(
     int CustomerId,
     string AccountNumber,
-    int Amount
+    double Amount
 );
 
 public record CustomerInfoResponse(
@@ -59,4 +58,19 @@ public record CurrencyRate
 {
     public string Code { get; set; } = "";
     public double Rate { get; set; }
+}
+public record NextCustomerResponse(int TellerId, int DisplayId, int CustomerNumber);
+public record BalanceChangeResponse(string AccountNumber, double OldBalance, double NewBalance);
+public record TransferResponse(
+    string FromAccount, double OldFromBalance, double NewFromBalance,
+    string ToAccount, double OldToBalance, double NewToBalance);
+
+public class CurrencyRateEditItem
+{
+    public string Code { get; set; } = "";
+    public string Name { get; set; } = "";
+    public double Rate { get; set; }
+    public double OriginalRate { get; set; }
+
+    public bool IsChanged => Math.Abs(Rate - OriginalRate) > 0.0001;
 }

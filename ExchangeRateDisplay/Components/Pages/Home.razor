@@ -3,7 +3,7 @@
 @using Microsoft.AspNetCore.SignalR.Client
 @using Shared
 @using UdpSockets
-@inject HttpClient http
+@inject IHttpClientFactory HttpClientFactory
 @implements IAsyncDisposable
 @rendermode InteractiveServer
 
@@ -45,12 +45,21 @@ else
 
         var uri = await UDPClient.SearchForServer();
 
+        var http = HttpClientFactory.CreateClient("UnsafeHttps");
+
         rates = await http.GetFromJsonAsync<List<CurrencyRate>>(
             $"{uri}/currency-rates"
         );
-
        hubConnection = new HubConnectionBuilder()
-            .WithUrl($"{uri}/currencyRateHub")
+            .WithUrl($"{uri}/currencyRateHub", options =>
+            {
+                options.HttpMessageHandlerFactory = _ =>
+                    new HttpClientHandler
+                    {
+                        ServerCertificateCustomValidationCallback =
+                            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                    };
+            })
             .WithAutomaticReconnect()
             .Build();
 

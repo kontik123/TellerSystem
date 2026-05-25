@@ -14,7 +14,7 @@ public class QueueTicketService
 
     public async Task<byte[]?> GenerateTicketImageAsync()
     {
-        var response = await _httpClient.GetStringAsync("CustomerQueue");
+        var response = await _httpClient.GetStringAsync("/customer/queue");
 
         if (!byte.TryParse(response, out byte value))
             return null;

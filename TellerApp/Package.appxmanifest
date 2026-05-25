@@ -9,14 +9,14 @@
   IgnorableNamespaces="uap rescap systemai">
 
   <Identity
-    Name="575b04ef-506d-4dcf-a4c3-82ba2394fef5"
+    Name="8a6c161e-c672-41a1-912e-988acb931ecf"
     Publisher="CN=Levth"
     Version="1.0.0.0" />
 
-  <mp:PhoneIdentity PhoneProductId="575b04ef-506d-4dcf-a4c3-82ba2394fef5" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
+  <mp:PhoneIdentity PhoneProductId="8a6c161e-c672-41a1-912e-988acb931ecf" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>App</DisplayName>
+    <DisplayName>TellerApp</DisplayName>
     <PublisherDisplayName>Levth</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -35,8 +35,8 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="App"
-        Description="App"
+        DisplayName="TellerApp"
+        Description="TellerApp"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">

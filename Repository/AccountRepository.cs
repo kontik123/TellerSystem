@@ -197,7 +197,7 @@ public class AccountRepository : IAccountRepository
     public async Task UpdateBalance(
         int customerId,
         string accountNumber,
-        int balance
+        double balance
     )
     {
         using var connection = _db.Connect();

@@ -1,5 +1,5 @@
 using System.Net;
-
+namespace Shared;
 public static class DiscoveryCommand
 {
     public const byte HI = 0x10;
@@ -87,7 +87,7 @@ public class DiscoveryPacket
 
         return new DiscoveryPacket
         {
-            Command = DiscoveryCommand.INFO,
+            Command = DiscoveryCommand.INFO, 
             Ip1 = bytes[0],
             Ip2 = bytes[1],
             Ip3 = bytes[2],

@@ -1,79 +1,102 @@
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using System.Text.Json;
 
-namespace QMS
+namespace QMS;
+
+public partial class Form1 : Form
 {
+    private readonly QueueTicketService _ticketService;
+    private readonly HttpClient _httpClient;
 
-    public record Config
+    private string _serverUri;
+
+    public Form1(string serverUri)
     {
-        public string ServerUri { get; init; } = "http://127.0.0.1:5062/";
+        QuestPDF.Settings.License = LicenseType.Community;
+
+        InitializeComponent();
+
+        _serverUri = serverUri;
+
+        var handler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback =
+                HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        };
+
+        _httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri(_serverUri)
+        };
+
+        _ticketService = new QueueTicketService(_httpClient);
     }
 
-    public partial class Form1 : Form
+    private async void PrintButton_Click(object sender, EventArgs e)
     {
-        private readonly QueueTicketService _ticketService;
-        private Config _config;
+        var button = sender as Button;
 
-        private readonly HttpClient _httpClient;
-        public Form1()
+        if (button != null)
+            button.Enabled = false;
+
+        try
         {
-            QuestPDF.Settings.License = LicenseType.Community;
-            InitializeComponent();
-            _config = LoadConfig();
-            _httpClient = new HttpClient
+            var image = await TryGenerateTicketImage();
+
+            if (image == null)
             {
-                BaseAddress = new Uri(_config.ServerUri)
-            };
+                MessageBox.Show("Could not create ticket.");
+                return;
+            }
 
-            _ticketService = new QueueTicketService(_httpClient);
-        }
-
-        
-        private async void PrintButton_Click(object sender, EventArgs e)
-        {
-            var button = sender as Button;
-            if (button != null) { button.Enabled = false; }
-
-            var image = await _ticketService.GenerateTicketImageAsync();
-
-            if (image != null)
+            var document = Document.Create(container =>
             {
-                var document = Document.Create(container =>
+                container.Page(page =>
                 {
-                    container.Page(page =>
-                    {
-                        page.Size(PageSizes.A9);
-                        page.Content().AlignCenter().AlignMiddle().Image(image);
-                    });
+                    page.Size(PageSizes.A9);
+
+                    page.Content()
+                        .AlignCenter()
+                        .AlignMiddle()
+                        .Image(image);
                 });
+            });
 
-                document.GeneratePdf("output.pdf");
-            }
+            document.GeneratePdf("output.pdf");
 
-            if (button != null) { button.Enabled = true; }
-
+            MessageBox.Show("Ticket created: output.pdf");
         }
-
-        private Config LoadConfig()
+        catch (Exception ex)
         {
-            string path = Path.Combine(AppContext.BaseDirectory, "config.json");
+            MessageBox.Show(ex.Message);
+        }
+        finally
+        {
+            if (button != null)
+                button.Enabled = true;
+        }
+    }
 
-            if (!File.Exists(path))
-            {
-                var defaultConfig = new Config();
+    private async Task<byte[]?> TryGenerateTicketImage()
+    {
+        try
+        {
+            return await _ticketService.GenerateTicketImageAsync();
+        }
+        catch
+        {
+            string? newServerUri = await UDPClient.SearchForServer(
+                timeoutMs: 5000
+            );
 
-                string json = JsonSerializer.Serialize(defaultConfig, new JsonSerializerOptions { WriteIndented = true });
+            if (newServerUri == null)
+                throw new Exception("Server is down or not found after 5 seconds.");
 
-                File.WriteAllText(path, json);
+            _serverUri = newServerUri;
+            _httpClient.BaseAddress = new Uri(_serverUri);
 
-                return defaultConfig;
-            }
-
-            string fileJson = File.ReadAllText(path);
-            return JsonSerializer.Deserialize<Config>(fileJson) ?? new Config();
+            return await _ticketService.GenerateTicketImageAsync();
         }
     }
 }
-

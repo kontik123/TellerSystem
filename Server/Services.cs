@@ -19,6 +19,7 @@ public static class ServiceCollection
         services.AddSingleton<ICustomerQueueRepository, CustomerQueueRepository>();
         services.AddSingleton<CustomerQueue>();
         services.AddSingleton<SocketServer>();
+        services.AddHostedService<UdpDiscoveryService>();
 
         services.AddHostedService(provider =>
             provider.GetRequiredService<SocketServer>());

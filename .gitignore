@@ -40,3 +40,6 @@ Thumbs.db
 ## GitHub Workflows (Optional)
 # If you want to keep workflows but ignore temporary run data
 !/.github/workflows/
+
+*.pem
+*.pfx
