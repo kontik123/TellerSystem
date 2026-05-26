@@ -10,4 +10,12 @@
     <Deploy />
   </Project>
   <Project Path="TellerDisplay/TellerDisplay.csproj" />
+  <Project Path="QMSTests/QMSTests.csproj" />
+  <Project Path="SharedTests/SharedTests.csproj" />
+  <Project Path="ServerTests/ServerTests.csproj" />
+  <Project Path="RepositoryTests/RepositoryTests.csproj" />
+  <Project Path="TellerDisplayTests/TellerDisplayTests.csproj" />
+  <Project Path="TellerAppTests/TellerAppTests.csproj" />
+  <Project Path="ExchangeRateDisplayTests/ExchangeRateDisplayTests.csproj" />
+  <Project Path="IRepositoryTests/IRepositoryTests.csproj" />
 </Solution>
