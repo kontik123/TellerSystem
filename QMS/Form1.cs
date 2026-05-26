@@ -1,6 +1,7 @@
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using Color = System.Drawing.Color;
 
 namespace QMS;
 
@@ -31,6 +32,8 @@ public partial class Form1 : Form
         };
 
         _ticketService = new QueueTicketService(_httpClient);
+
+        Load += async (_, _) => await RefreshQueueInfo();
     }
 
     private async void PrintButton_Click(object sender, EventArgs e)
@@ -46,7 +49,7 @@ public partial class Form1 : Form
 
             if (image == null)
             {
-                MessageBox.Show("Could not create ticket.");
+                MessageBox.Show("Дугаар үүсгэж чадсангүй.");
                 return;
             }
 
@@ -65,7 +68,7 @@ public partial class Form1 : Form
 
             document.GeneratePdf("output.pdf");
 
-            MessageBox.Show("Ticket created: output.pdf");
+            MessageBox.Show("Таны дугаар хэвлэгдлээ: output.pdf");
         }
         catch (Exception ex)
         {
@@ -75,7 +78,47 @@ public partial class Form1 : Form
         {
             if (button != null)
                 button.Enabled = true;
+
+            await RefreshQueueInfo();
         }
+    }
+
+    /// <summary>
+    /// Server-ээс хүлээж буй харилцагчийн тоог татаж дэлгэцэнд харуулна.
+    /// </summary>
+    private async Task RefreshQueueInfo()
+    {
+        var count = await _ticketService.GetWaitingCountAsync();
+
+        if (InvokeRequired)
+        {
+            Invoke(() => UpdateQueueInfo(count));
+            return;
+        }
+
+        UpdateQueueInfo(count);
+    }
+
+    private void UpdateQueueInfo(int? count)
+    {
+        if (count == null)
+        {
+            labelQueueInfo.Text = "Серверт холбогдож чадсангүй";
+            labelQueueInfo.ForeColor = Color.FromArgb(239, 68, 68);
+            labelStatus.Text = "\u25CF  Холбогдсонгүй";
+            labelStatus.ForeColor = Color.FromArgb(239, 68, 68);
+            return;
+        }
+
+        labelQueueInfo.ForeColor = Color.FromArgb(17, 24, 39);
+        labelStatus.Text = "\u25CF  Холбогдсон";
+        labelStatus.ForeColor = Color.FromArgb(16, 185, 129);
+
+        labelQueueInfo.Text = count.Value switch
+        {
+            0 => "Хүлээгдэж буй харилцагч байхгүй — шууд үйлчлүүлнэ үү",
+            _ => $"Таны өмнө {count.Value} үйлчлүүлэгч байна"
+        };
     }
 
     private async Task<byte[]?> TryGenerateTicketImage()
@@ -91,7 +134,7 @@ public partial class Form1 : Form
             );
 
             if (newServerUri == null)
-                throw new Exception("Server is down or not found after 5 seconds.");
+                throw new Exception("Server олдсонгүй. Серверийг асаагаад дахин оролдоно уу.");
 
             _serverUri = newServerUri;
             _httpClient.BaseAddress = new Uri(_serverUri);

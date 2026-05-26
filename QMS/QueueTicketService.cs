@@ -12,6 +12,27 @@ public class QueueTicketService
         _httpClient = httpClient;
     }
 
+    /// <summary>
+    /// Server-ээс хүлээж буй харилцагчийн тоог татна.
+    /// Алдаа гарвал null буцаана.
+    /// </summary>
+    public async Task<int?> GetWaitingCountAsync()
+    {
+        try
+        {
+            var response = await _httpClient.GetStringAsync("/customer/queue/count");
+
+            if (int.TryParse(response, out int count))
+                return count;
+
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public async Task<byte[]?> GenerateTicketImageAsync()
     {
         var response = await _httpClient.GetStringAsync("/customer/queue");

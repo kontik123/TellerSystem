@@ -25,7 +25,7 @@ public static class UDPClient
             await udp.SendAsync(
                 data,
                 data.Length,
-                new IPEndPoint(IPAddress.Parse("192.168.0.255"), 8888)
+                new IPEndPoint(IPAddress.Broadcast, 8888)
             );
             Logger.Log("UDP broadcast sent");
             

@@ -121,6 +121,28 @@ public class CustomerQueueRepository : ICustomerQueueRepository
     }
 
     /// <summary>
+    /// Зөвхөн "Waiting" төлөвтэй дугаарын тоог буцаана —
+    /// QMS-д "Таны өмнө X үйлчлүүлэгч байна" гэж харуулахад ашиглана.
+    /// </summary>
+    public async Task<int> GetWaitingCount()
+    {
+        using var connection = _db.Connect();
+        await connection.OpenAsync();
+
+        using var command = connection.CreateCommand();
+
+        command.CommandText = """
+            SELECT COUNT(*)
+            FROM CustomerQueue
+            WHERE status = 'Waiting';
+        """;
+
+        var result = await command.ExecuteScalarAsync();
+
+        return Convert.ToInt32(result ?? 0);
+    }
+
+    /// <summary>
     /// CustomerQueue хүснэгтийн бүх бичлэгийг устгаж дарааллыг цэвэрлэнэ.
     /// </summary>
     public async Task CleanQueue()

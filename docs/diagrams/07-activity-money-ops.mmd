@@ -1,0 +1,30 @@
+flowchart TD
+    Start([Teller үйлдэл сонгоно]) --> Input["AccountNumber, CustomerId,<br/>Amount, (Target?)"]
+    Input --> Amt{Amount > 0?}
+    Amt -- үгүй --> Err1[/"400 Bad Request:<br/>Amount must be > 0"/]
+    Amt -- тийм --> Find[GetAccount account_number]
+    Find --> Exist{Данс олдсон уу?}
+    Exist -- үгүй --> Err2[/"404 Not Found:<br/>Account not found"/]
+    Exist -- тийм --> Owner{customer_id таарч<br/>байна уу?}
+    Owner -- үгүй --> Err3[/"400 Bad Request:<br/>Account does not belong"/]
+    Owner -- тийм --> Op{Үйлдэл?}
+
+    Op -- Deposit --> Add[newBal = bal + amount]
+    Op -- Withdraw --> Sub[newBal = bal - amount]
+    Op -- Transfer --> Same{from == to?}
+    Same -- тийм --> Err4[/"400: Same account"/]
+    Same -- үгүй --> SubFrom[newFromBal = from.bal - amount]
+
+    Sub --> NegW{newBal less than 0?}
+    NegW -- тийм --> Err5[/"400: Not enough balance"/]
+    NegW -- үгүй --> WriteW[UpdateBalance]
+
+    SubFrom --> NegT{newFromBal less than 0?}
+    NegT -- тийм --> Err5
+    NegT -- үгүй --> AddTo[newToBal = to.bal + amount]
+    AddTo --> WriteT["UpdateBalance(from)<br/>UpdateBalance(to)"]
+
+    Add --> WriteD[UpdateBalance]
+    WriteW --> Ok1[/"200 OK<br/>{AccountNumber, Old, New}"/]
+    WriteD --> Ok1
+    WriteT --> Ok2[/"200 OK<br/>{From, OldFrom, NewFrom,<br/>To, OldTo, NewTo}"/]

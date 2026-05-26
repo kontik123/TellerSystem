@@ -1,0 +1,46 @@
+flowchart TB
+    subgraph TellerNodes["Teller workstations (Windows)"]
+        T1["TellerApp #1<br/>WinUI 3"]
+        T2["TellerApp #2<br/>WinUI 3"]
+        T3["TellerApp #N<br/>WinUI 3"]
+    end
+
+    subgraph LobbyNodes["Lobby devices"]
+        QMS["QMS<br/>WinForms<br/>(талон хэвлэдэг)"]
+        DISP1["TellerDisplay #1<br/>WinForms"]
+        DISP2["TellerDisplay #2<br/>WinForms"]
+    end
+
+    subgraph PublicWeb["Public web"]
+        WEB["ExchangeRateDisplay<br/>Blazor Server<br/>http://*:5000"]
+        BROWSER["Browser клиент<br/>(олон)"]
+    end
+
+    subgraph ServerHost["Server host"]
+        direction TB
+        API["ASP.NET Core Web API<br/>https://*:7062"]
+        HUB["SignalR Hub<br/>/currencyRateHub"]
+        SOCK["TCP SocketServer<br/>port 9000"]
+        UDP["UDP DiscoveryService<br/>port 8888"]
+        DB[("SQLite<br/>Bank.db")]
+        API --- HUB
+        API --- SOCK
+        API --- UDP
+        API --- DB
+    end
+
+    T1 -- "HTTPS REST<br/>(login, customer, account,<br/>deposit/withdraw/transfer,<br/>call next, rates)" --> API
+    T2 -- HTTPS REST --> API
+    T3 -- HTTPS REST --> API
+
+    QMS -- "1. UDP broadcast<br/>(discovery)" --> UDP
+    UDP -. "2. INFO (ip,port)" .-> QMS
+    QMS -- "3. HTTPS<br/>GET /customer/queue" --> API
+
+    DISP1 -- "1. UDP discovery" --> UDP
+    DISP1 == "2. TCP HELLO/OK<br/>CALL push" ==> SOCK
+    DISP2 -- "1. UDP discovery" --> UDP
+    DISP2 == "2. TCP HELLO/OK<br/>CALL push" ==> SOCK
+
+    BROWSER -- "WebSocket<br/>SignalR" --> WEB
+    WEB == "SignalR клиент<br/>(CurrencyRateUpdated)" ==> HUB

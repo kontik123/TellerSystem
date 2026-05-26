@@ -62,6 +62,14 @@ public sealed class CustomerQueue
     }
 
     /// <summary>
+    /// Дараалалд хүлээж буй (Waiting төлөвтэй) дугаарын тоог буцаана.
+    /// </summary>
+    public async Task<int> GetWaitingCount()
+    {
+        return await _customerQueueRepository.GetWaitingCount();
+    }
+
+    /// <summary>
     /// Дарааллыг цэвэрлэж дараагийн дугаарыг дахин 1-ээс эхлүүлнэ.
     /// </summary>
     public async Task CleanQueue()

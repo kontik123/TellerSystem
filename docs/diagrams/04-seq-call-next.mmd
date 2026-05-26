@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor Teller
+    participant App as TellerApp (WinUI)
+    participant API as ASP.NET API<br/>:7062
+    participant Q as CustomerQueue
+    participant Repo as CustomerQueueRepository
+    participant DB as Bank.db
+    participant Sock as SocketServer<br/>:9000
+    participant Disp as TellerDisplay #1
+
+    Teller->>App: "Call next" товч + displayId=1
+    App->>API: GET /customer/next?displayId=1&tellerId=7
+    API->>Q: DequeueCustomer()
+    Q->>Repo: Dequeue()
+    Repo->>DB: UPDATE CustomerQueue<br/>SET status='called'
+    DB-->>Repo: number=42
+    Repo-->>Q: 42
+    Q-->>API: 42
+    API->>Sock: SendCallAsync(displayId=1,<br/>tellerId=7, num=42)
+    Sock->>Disp: SocketPacket(CALL, 1, 7, 42)
+    Disp->>Disp: labelCustomerNumber = "42"
+    API-->>App: 200 {tellerId, displayId, customerNumber=42}
+    App-->>Teller: "Called customer #42"

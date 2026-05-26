@@ -1,0 +1,16 @@
+stateDiagram-v2
+    [*] --> Waiting: EnqueueCustomer<br/>(QMS талон хэвлэх)
+    Waiting --> Called: DequeueCustomer<br/>(Teller "Call next")
+    Called --> [*]: дараагийн<br/>cycle-ийн өмнө
+    Waiting --> [*]: CleanQueue<br/>(GET /customer/queue/clean)
+    Called --> [*]: CleanQueue
+
+    note right of Waiting
+        status = 'waiting'
+        number in 1..255
+    end note
+    note right of Called
+        status = 'called'
+        TellerDisplay-руу
+        TCP CALL packet илгээгдсэн
+    end note

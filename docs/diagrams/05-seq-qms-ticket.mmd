@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    actor Customer
+    participant QMS as QMS (WinForms)
+    participant TS as QueueTicketService
+    participant API as Server API
+    participant UDP as UDP DiscoveryService<br/>:8888
+    participant DB as Bank.db
+    participant PDF as QuestPDF
+
+    Customer->>QMS: "Print" товч
+    QMS->>TS: GenerateTicketImageAsync()
+    TS->>API: GET /customer/queue
+    alt API хариу өгсөн
+        API->>DB: SELECT active + INSERT CustomerQueue<br/>(EnqueueCustomer)
+        DB-->>API: number=43
+        API-->>TS: 43
+    else API таслагдсан
+        TS--xQMS: HttpRequestException
+        QMS->>UDP: UDP broadcast<br/>DiscoveryPacket(DISCOVER)
+        UDP-->>QMS: INFO(ip, port=7062)
+        QMS->>QMS: BaseAddress = "https://ip:7062"
+        QMS->>API: GET /customer/queue (retry)
+        API-->>QMS: 43
+    end
+    QMS->>PDF: Document.Create(image #43)
+    PDF-->>QMS: output.pdf
+    QMS-->>Customer: "Ticket #43" хэвлэгдэв

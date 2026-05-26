@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor Teller
+    participant App as TellerApp
+    participant API as ASP.NET API
+    participant Repo as CurrencyRateRepository
+    participant DB as Bank.db
+    participant Hub as CurrencyRateHub<br/>(SignalR)
+    participant Web as ExchangeRateDisplay<br/>(Blazor)
+    participant B1 as Browser #1
+    participant B2 as Browser #2
+
+    Note over Web,Hub: Эхлэхэд /currencyRateHub-руу холбогддог
+    Web->>Hub: Connect (WebSocket)
+    B1->>Web: GET / (SignalR push авах)
+    B2->>Web: GET /
+
+    Teller->>App: USD = 3470 болгож засна
+    App->>API: PUT /currency-rates/USD?rate=3470
+    API->>Repo: Upsert("USD", 3470)
+    Repo->>DB: INSERT OR REPLACE CurrencyRate
+    DB-->>Repo: ok
+    API->>Hub: Clients.All.SendAsync<br/>("CurrencyRateUpdated", {USD,3470})
+    Hub-->>Web: CurrencyRateUpdated(USD,3470)
+    Web-->>B1: Blazor re-render
+    Web-->>B2: Blazor re-render
+    API-->>App: 200 {Code:USD, Rate:3470}

@@ -9,5 +9,7 @@ public interface ICustomerQueueRepository
 
     Task<List<int>> GetActiveNumbers();
 
+    Task<int> GetWaitingCount();
+
     Task CleanQueue();
 }

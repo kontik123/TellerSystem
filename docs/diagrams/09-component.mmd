@@ -1,0 +1,60 @@
+flowchart LR
+    subgraph Shared["Shared (DTOs, packets)"]
+        DTO["DTOs:<br/>TellerLoginRequest,<br/>AddCustomer/Account,<br/>ChangeBalance,<br/>CustomerInfoResponse,<br/>CurrencyRate"]
+        SOCKPK["SocketPacket<br/>DiscoveryPacket"]
+    end
+
+    subgraph IRepo["IRepository (contracts)"]
+        ITR[ITellerRepository]
+        ICR[ICustomerRepository]
+        IAR[IAccountRepository]
+        IQR[ICustomerQueueRepository]
+        ICUR[ICurrencyRateRepository]
+    end
+
+    subgraph Repo["Repository (SQLite impl)"]
+        TR[TellerRepository]
+        CR[CustomerRepository]
+        AR[AccountRepository]
+        QR[CustomerQueueRepository]
+        CUR[CurrencyRateRepository]
+        DBC[DB.Connect/Init]
+    end
+
+    subgraph SrvBin["Server"]
+        PRG[Program.cs<br/>Minimal API]
+        SVCS[Services.cs<br/>DI registration]
+        QSVC[CustomerQueue]
+        SOCKS[SocketServer]
+        UDPS[UdpDiscoveryService]
+        HUBC[CurrencyRateHub]
+    end
+
+    TR -.implements.-> ITR
+    CR -.implements.-> ICR
+    AR -.implements.-> IAR
+    QR -.implements.-> IQR
+    CUR -.implements.-> ICUR
+
+    PRG --> SVCS
+    SVCS --> ITR
+    SVCS --> ICR
+    SVCS --> IAR
+    SVCS --> IQR
+    SVCS --> ICUR
+    SVCS --> QSVC
+    SVCS --> SOCKS
+    SVCS --> UDPS
+    PRG --> QSVC
+    PRG --> HUBC
+    QSVC --> IQR
+
+    TR --> DBC
+    CR --> DBC
+    AR --> DBC
+    QR --> DBC
+    CUR --> DBC
+
+    PRG -.uses.-> DTO
+    SOCKS -.uses.-> SOCKPK
+    UDPS -.uses.-> SOCKPK

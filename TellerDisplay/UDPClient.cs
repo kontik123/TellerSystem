@@ -34,7 +34,7 @@ public static class UDPClient
             );
 
             var endpoint = new IPEndPoint(
-                IPAddress.Parse("192.168.0.255"),
+                IPAddress.Broadcast,
                 8888
             );
 

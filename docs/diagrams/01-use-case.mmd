@@ -1,0 +1,47 @@
+flowchart LR
+    Teller([Teller<br/>WinUI client])
+    Customer([Customer<br/>at branch])
+    Admin([Admin])
+    Viewer([Public viewer<br/>web/lobby])
+
+    subgraph TellerSystem["Bank Teller System"]
+        UC1(((Нэвтрэх<br/>POST /teller/login)))
+        UC2(((Үйлчлүүлэгч бүртгэх<br/>POST /customer/add)))
+        UC3(((Данс үүсгэх<br/>POST /customer/account/add)))
+        UC4(((Үйлчлүүлэгч хайх<br/>GET /customer/regNum)))
+        UC5(((Орлого хийх<br/>POST /account/deposit)))
+        UC6(((Зарлага гаргах<br/>POST /account/withdraw)))
+        UC7(((Шилжүүлэг хийх<br/>POST /account/transfer)))
+        UC8(((Валютын ханш<br/>засах PUT /currency-rates)))
+        UC9(((Дараагийн үйлчлүүлэгч<br/>дуудах GET /customer/next)))
+        UC10(((Талон авах<br/>GET /customer/queue)))
+        UC11(((Жигсаалт цэвэрлэх<br/>GET /customer/queue/clean)))
+        UC12(((Teller бүртгэх<br/>POST /teller/add)))
+        UC13(((DB initialize<br/>GET /db/init)))
+        UC14(((Валютын ханш<br/>real-time харах)))
+        UC15(((Дуудлагын дугаар<br/>Display-д харах)))
+    end
+
+    Teller --> UC1
+    Teller --> UC2
+    Teller --> UC3
+    Teller --> UC4
+    Teller --> UC5
+    Teller --> UC6
+    Teller --> UC7
+    Teller --> UC8
+    Teller --> UC9
+
+    Customer --> UC10
+
+    Admin --> UC11
+    Admin --> UC12
+    Admin --> UC13
+
+    Viewer --> UC14
+    Viewer --> UC15
+
+    UC5 -. extends .-> UC4
+    UC6 -. extends .-> UC4
+    UC7 -. extends .-> UC4
+    UC3 -. includes .-> UC4

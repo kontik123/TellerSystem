@@ -1,4 +1,3 @@
-using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
 using Shared;
@@ -19,17 +18,56 @@ public partial class Form1 : Form
     private const byte Key2 = 0x34;
     private const byte Key3 = 0x56;
 
+    private static readonly Color StatusSearching = Color.FromArgb(156, 163, 175);
+    private static readonly Color StatusConnecting = Color.FromArgb(245, 158, 11);
+    private static readonly Color StatusConnected = Color.FromArgb(16, 185, 129);
+    private static readonly Color StatusError = Color.FromArgb(239, 68, 68);
+
+    private FormBorderStyle _previousBorderStyle;
+    private FormWindowState _previousWindowState;
+
     public Form1()
     {
         Logger.Log("Display Started");
         InitializeComponent();
         _displayConfig = LoadConfig();
+        labelDisplayId.Text = $"САМБАР #{_displayConfig.DisplayId}";
         this.Load += Form1_Load;
+        this.KeyDown += Form1_KeyDown;
     }
 
     private void Form1_Load(object? sender, EventArgs e)
     {
         _ = ConnectToSocketServer();
+    }
+
+    private void Form1_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.F11)
+        {
+            ToggleFullScreen();
+        }
+        else if (e.KeyCode == Keys.Escape && FormBorderStyle == FormBorderStyle.None)
+        {
+            ToggleFullScreen();
+        }
+    }
+
+    private void ToggleFullScreen()
+    {
+        if (FormBorderStyle == FormBorderStyle.None)
+        {
+            FormBorderStyle = _previousBorderStyle;
+            WindowState = _previousWindowState;
+        }
+        else
+        {
+            _previousBorderStyle = FormBorderStyle;
+            _previousWindowState = WindowState;
+            FormBorderStyle = FormBorderStyle.None;
+            WindowState = FormWindowState.Normal;
+            WindowState = FormWindowState.Maximized;
+        }
     }
 
     private async Task ConnectToSocketServer()
@@ -38,15 +76,21 @@ public partial class Form1 : Form
         {
             try
             {
+                SetStatus("Сервер хайж байна...", StatusSearching);
                 Logger.Log("Connecting to socket server");
+
                 string? serverIp = await UDPClient.SearchForServerIp();
                 Logger.Log($"serverip = {serverIp}");
+
                 if (serverIp == null)
                 {
+                    SetStatus("Сервер олдсонгүй · дахин оролдоно...", StatusError);
                     Logger.Log("Server not found through UDP.");
                     await Task.Delay(3000);
                     continue;
                 }
+
+                SetStatus($"Холбогдож байна · {serverIp}:{_displayConfig.SocketPort}", StatusConnecting);
 
                 using var client = new TcpClient();
 
@@ -73,6 +117,7 @@ public partial class Form1 : Form
                 await stream.WriteAsync(helloPacket.ToBytes());
                 await stream.FlushAsync();
 
+                SetStatus($"Холбогдсон · {serverIp}", StatusConnected);
                 Logger.Log(
                     $"Connected to server {serverIp}:{_displayConfig.SocketPort}"
                 );
@@ -109,22 +154,25 @@ public partial class Form1 : Form
             }
             catch (Exception ex)
             {
-                ShowStatus("Socket disconnected: " + ex.Message);
+                SetStatus("Холболт тасарсан · дахин оролдоно...", StatusError);
+                Logger.Log("Socket disconnected: " + ex.Message);
                 await Task.Delay(3000);
             }
         }
     }
 
-    private void ShowStatus(string text)
+    private void SetStatus(string text, Color dotColor)
     {
         if (InvokeRequired)
         {
-            Invoke(() => ShowStatus(text));
+            Invoke(() => SetStatus(text, dotColor));
             return;
         }
 
-        Text = text;
+        labelStatus.ForeColor = dotColor;
+        labelStatus.Text = $"\u25CF  {text}";
     }
+
     private static async Task<byte[]> ReadExactlyAsync(
         NetworkStream stream,
         int size
@@ -159,6 +207,7 @@ public partial class Form1 : Form
         }
 
         labelCustomerNumber.Text = customerNumber.ToString();
+        labelTeller.Text = $"ТЕЛЛЕР #{tellerId}";
     }
 
     private static DisplayConfig LoadConfig()
@@ -187,4 +236,4 @@ public partial class Form1 : Form
         return JsonSerializer.Deserialize<DisplayConfig>(fileJson)
             ?? new DisplayConfig();
     }
-} 
+}

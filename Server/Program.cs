@@ -5,7 +5,6 @@ using QueueService;
 using Repository;
 using Services;
 using Shared;
-using System.Security.Cryptography.X509Certificates;
 
 // The display socket service uses fixed-size packets and reads until the
 // complete packet arrives, so TCP fragmentation is handled by the server.
@@ -13,11 +12,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.UseUrls("https://0.0.0.0:7062");
 builder.Services.AddServices();
-
-var cert = new X509Certificate2(
-    @"C:\certs\server.pfx",
-    "password123"
-);
 
 var app = builder.Build();
 
@@ -53,6 +47,15 @@ app.MapGet("/customer/queue", async (
     var value = await queue.EnqueueCustomer();
 
     return Results.Ok(value);
+});
+
+// Дараалалд хүлээж буй харилцагчийн тоог QMS-д буцаана.
+app.MapGet("/customer/queue/count", async (
+    CustomerQueue queue) =>
+{
+    var count = await queue.GetWaitingCount();
+
+    return Results.Ok(count);
 });
 
 app.MapGet("/customer/next", async (

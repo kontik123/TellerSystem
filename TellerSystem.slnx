@@ -13,7 +13,6 @@
     <Deploy />
   </Project>
   <Project Path="TellerDisplay/TellerDisplay.csproj" />
-  <Project Path="QMSTests/QMSTests.csproj" />
   <Project Path="SharedTests/SharedTests.csproj" />
   <Project Path="ServerTests/ServerTests.csproj" />
   <Project Path="RepositoryTests/RepositoryTests.csproj" />

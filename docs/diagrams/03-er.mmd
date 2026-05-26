@@ -1,0 +1,29 @@
+erDiagram
+    Customer ||--o{ Account : "эзэмшинэ"
+    Customer {
+        INTEGER id PK
+        TEXT name
+        TEXT registNumber UK
+    }
+    Account {
+        INTEGER id PK
+        INTEGER customer_id FK
+        TEXT account_number UK
+        TEXT account_type "Saving/Checking/Loan"
+        INTEGER balance
+        INTEGER created_date
+    }
+    Teller {
+        INTEGER id PK
+        TEXT name
+        TEXT password
+    }
+    CustomerQueue {
+        INTEGER number "1..255"
+        TEXT status "waiting/called"
+        INTEGER created_date
+    }
+    CurrencyRate {
+        TEXT code PK "USD,EUR,..."
+        REAL rate
+    }
