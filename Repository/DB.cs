@@ -3,13 +3,30 @@ using Microsoft.Data.Sqlite;
 
 namespace db;
 
+/// <summary>
+/// SQLite өгөгдлийн сантай холбогдох болон schema үүсгэх туслах class.
+/// </summary>
 public class DB
 {
+    /// <summary>
+    /// SQLite өгөгдлийн сантай холбогдох connection string.
+    /// Тестүүд тусдаа түр сан ашиглахын тулд энэ утгыг сольж болно.
+    /// </summary>
+    public static string ConnectionString { get; set; } = "Data Source=Bank.db";
+
+    /// <summary>
+    /// Шинэ SQLite connection үүсгэнэ. Нээх эсэхийг дуудагч тал шийднэ.
+    /// </summary>
+    /// <returns>ConnectionString-д заасан SQLite өгөгдлийн сан руу холбогдох шинэ <see cref="SqliteConnection"/>.</returns>
     public SqliteConnection Connect()
     {
-        return new SqliteConnection("Data Source=Bank.db");
+        return new SqliteConnection(ConnectionString);
     }
 
+    /// <summary>
+    /// Системд шаардлагатай хүснэгт болон index-үүдийг үүсгэнэ.
+    /// Давтан ажиллуулахад аюулгүй байхаар CREATE IF NOT EXISTS ашигласан.
+    /// </summary>
     public void Init()
     {
         var connection = Connect();
@@ -25,7 +42,7 @@ public class DB
                 created_date INTEGER NOT NULL
             );
 
-            CREATE INDEX idx_queue_status
+            CREATE INDEX IF NOT EXISTS idx_queue_status
             ON CustomerQueue(status);
 
 
@@ -35,7 +52,7 @@ public class DB
                 registNumber TEXT NOT NULL UNIQUE
             );
 
-            CREATE INDEX idx_customer_regNum
+            CREATE INDEX IF NOT EXISTS idx_customer_regNum
             ON Customer(registNumber);
 
 

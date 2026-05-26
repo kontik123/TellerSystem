@@ -52,11 +52,16 @@
   </PropertyGroup>
 
   <!-- Publish Properties -->
-  <PropertyGroup>
-        <PublishReadyToRun>false</PublishReadyToRun>
-        <PublishTrimmed>false</PublishTrimmed>
-        <PublishAot>false</PublishAot>
-        <SelfContained>true</SelfContained>
-        <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
-  </PropertyGroup>
+	<PropertyGroup>
+		<PublishReadyToRun>false</PublishReadyToRun>
+		<PublishTrimmed>false</PublishTrimmed>
+		<PublishAot>false</PublishAot>
+
+		<SelfContained>true</SelfContained>
+
+		<WindowsPackageType>None</WindowsPackageType>
+		<WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+
+		<JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+	</PropertyGroup>
 </Project>

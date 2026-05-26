@@ -15,13 +15,13 @@ public partial class Form1 : Form
 {
     private TcpClient? _client;
     private DisplayConfig _displayConfig = new();
-
     private const byte Key1 = 0x12;
     private const byte Key2 = 0x34;
     private const byte Key3 = 0x56;
 
     public Form1()
     {
+        Logger.Log("Display Started");
         InitializeComponent();
         _displayConfig = LoadConfig();
         this.Load += Form1_Load;
@@ -38,11 +38,12 @@ public partial class Form1 : Form
         {
             try
             {
+                Logger.Log("Connecting to socket server");
                 string? serverIp = await UDPClient.SearchForServerIp();
-
+                Logger.Log($"serverip = {serverIp}");
                 if (serverIp == null)
                 {
-                    Console.WriteLine("Server not found through UDP.");
+                    Logger.Log("Server not found through UDP.");
                     await Task.Delay(3000);
                     continue;
                 }
@@ -72,7 +73,7 @@ public partial class Form1 : Form
                 await stream.WriteAsync(helloPacket.ToBytes());
                 await stream.FlushAsync();
 
-                Console.WriteLine(
+                Logger.Log(
                     $"Connected to server {serverIp}:{_displayConfig.SocketPort}"
                 );
 
@@ -108,12 +109,22 @@ public partial class Form1 : Form
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Socket disconnected: " + ex.Message);
+                ShowStatus("Socket disconnected: " + ex.Message);
                 await Task.Delay(3000);
             }
         }
     }
 
+    private void ShowStatus(string text)
+    {
+        if (InvokeRequired)
+        {
+            Invoke(() => ShowStatus(text));
+            return;
+        }
+
+        Text = text;
+    }
     private static async Task<byte[]> ReadExactlyAsync(
         NetworkStream stream,
         int size

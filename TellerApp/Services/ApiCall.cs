@@ -107,6 +107,15 @@ public sealed class ApiClient
         return await ReadOrThrow<Customer>(res);
     }
 
+    public async Task<CustomerInfoResponse> GetCustomer(string registNumber)
+    {
+        var res = await _http.GetAsync(
+            await Url($"/customer/{Uri.EscapeDataString(registNumber)}")
+        );
+
+        return await ReadOrThrow<CustomerInfoResponse>(res);
+    }
+
     public async Task AddAccount(int customerId, string accountType)
     {
         var res = await _http.PostAsJsonAsync(

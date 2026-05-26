@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/ProjectTests/">
+    <Project Path="ProjectTests/QMSTests.csproj" />
+  </Folder>
   <Project Path="ExchangeRateDisplay/ExchangeRateDisplay.csproj" />
   <Project Path="IRepository/IRepository.csproj" />
   <Project Path="QMS/QMS.csproj" />

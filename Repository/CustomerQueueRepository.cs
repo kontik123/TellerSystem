@@ -5,10 +5,18 @@ using Shared;
 
 namespace Repository;
 
+/// <summary>
+/// CustomerQueue хүснэгттэй ажиллах SQLite repository.
+/// Дараалалд дугаар нэмэх, дараагийн дугаар дуудах, идэвхтэй дугаарууд авах, дараалал цэвэрлэх үйлдлүүдийг гүйцэтгэнэ.
+/// </summary>
 public class CustomerQueueRepository : ICustomerQueueRepository
 {
     private readonly DB _db = new();
 
+    /// <summary>
+    /// Шинэ дугаарыг Waiting төлөвтэйгөөр дараалалд нэмнэ.
+    /// </summary>
+    /// <param name="value">Дараалалд нэмэх харилцагчийн дугаар.</param>
     public async Task Enqueue(int value)
     {
         using var connection = _db.Connect();
@@ -28,6 +36,10 @@ public class CustomerQueueRepository : ICustomerQueueRepository
         await command.ExecuteNonQueryAsync();
     }
 
+    /// <summary>
+    /// Хамгийн эхэнд үүссэн Waiting төлөвтэй дугаарыг авч Called төлөвтэй болгоно.
+    /// </summary>
+    /// <returns>Дуудагдсан дугаар, хүлээгдэж буй дугаар байхгүй бол null.</returns>
     public async Task<int?> Dequeue()
     {
         using var connection = _db.Connect();
@@ -79,6 +91,10 @@ public class CustomerQueueRepository : ICustomerQueueRepository
         return number;
     }
 
+    /// <summary>
+    /// Waiting болон Called төлөвтэй бүх идэвхтэй дугаарыг уншина.
+    /// </summary>
+    /// <returns>Идэвхтэй дугааруудын жагсаалт. Идэвхтэй дугаар байхгүй бол хоосон жагсаалт.</returns>
     public async Task<List<int>> GetActiveNumbers()
     {
         using var connection = _db.Connect();
@@ -104,6 +120,9 @@ public class CustomerQueueRepository : ICustomerQueueRepository
         return numbers;
     }
 
+    /// <summary>
+    /// CustomerQueue хүснэгтийн бүх бичлэгийг устгаж дарааллыг цэвэрлэнэ.
+    /// </summary>
     public async Task CleanQueue()
     {
         using var connection = _db.Connect();

@@ -1,15 +1,23 @@
+using db;
+using IRepository;
+using Microsoft.AspNetCore.SignalR;
 using QueueService;
 using Repository;
-using IRepository;
-using Shared;
-using db;
-using Microsoft.AspNetCore.SignalR;
 using Services;
+using Shared;
+using System.Security.Cryptography.X509Certificates;
 
+// The display socket service uses fixed-size packets and reads until the
+// complete packet arrives, so TCP fragmentation is handled by the server.
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.UseUrls("https://0.0.0.0:7062");
 builder.Services.AddServices();
+
+var cert = new X509Certificate2(
+    @"C:\certs\server.pfx",
+    "password123"
+);
 
 var app = builder.Build();
 
@@ -21,7 +29,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-//Өгөгдлийн санг эхлүүлэх Bank.db sqlite file үйсгэж байх ёстой table-үүдийг нэмнэ.
+
+// Өгөгдлийн санг эхлүүлж Bank.db SQLite файлд шаардлагатай хүснэгтүүдийг үүсгэнэ.
 app.MapGet("/db/init", () =>
 {
     DB db = new();
@@ -29,7 +38,7 @@ app.MapGet("/db/init", () =>
 
     return Results.Ok();
 });
-//Үйлчлүүлэгчдийн жигсаалтыг цэвэрлэх
+// Харилцагчийн дарааллыг цэвэрлэж дугаарлалтыг дахин эхлүүлнэ.
 app.MapGet("/customer/queue/clean", async (
     CustomerQueue queue) =>
 {

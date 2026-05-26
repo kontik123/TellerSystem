@@ -5,10 +5,19 @@ using Shared;
 
 namespace Repository;
 
+/// <summary>
+/// Account хүснэгттэй ажиллах SQLite repository.
+/// Данс үүсгэх, данс хайх, харилцагчийн дансууд авах, үлдэгдэл шинэчлэх, данс устгах үйлдлүүдийг гүйцэтгэнэ.
+/// </summary>
 public class AccountRepository : IAccountRepository
 {
     private readonly DB _db = new();
 
+    /// <summary>
+    /// Харилцагчид шинэ данс үүсгэнэ. Дансны дугаарыг хамгийн сүүлийн дансны дугаараас нэгээр нэмэгдүүлж үүсгэнэ.
+    /// </summary>
+    /// <param name="customerId">Данс үүсгэх харилцагчийн ID.</param>
+    /// <param name="accountType">Үүсгэх дансны төрөл.</param>
     public async Task AddAccount(
         int customerId,
         string accountType
@@ -21,17 +30,11 @@ public class AccountRepository : IAccountRepository
 
         try
         {
-            long? accountNumber =
-                await CreateAccountNumber(connection, transaction);
+            long accountNumber =
+                await CreateAccountNumber(connection, transaction)
+                ?? 5000000000000000;
 
-            if (accountNumber == null)
-            {
-                accountNumber = 5000000000000001;
-            }
-            else
-            {
-                accountNumber++;
-            }
+            accountNumber++;
 
             using var command = connection.CreateCommand();
 
@@ -85,6 +88,12 @@ public class AccountRepository : IAccountRepository
         }
     }
 
+    /// <summary>
+    /// Account хүснэгтээс хамгийн их дансны дугаарыг уншиж дараагийн дугаар үүсгэх суурь утгыг буцаана.
+    /// </summary>
+    /// <param name="connection">Ашиглах SQLite connection.</param>
+    /// <param name="transaction">Данс үүсгэх үйлдэлтэй хамт ашиглах SQLite transaction.</param>
+    /// <returns>Хамгийн сүүлийн дансны дугаар long хэлбэрээр, данс байхгүй эсвэл parse хийх боломжгүй бол null.</returns>
     public async Task<long?> CreateAccountNumber(
         SqliteConnection connection,
         SqliteTransaction transaction
@@ -115,6 +124,11 @@ public class AccountRepository : IAccountRepository
             : null;
     }
 
+    /// <summary>
+    /// Дансны дугаараар нэг дансны мэдээлэл хайна.
+    /// </summary>
+    /// <param name="accountNumber">Хайх дансны дугаар.</param>
+    /// <returns>Данс олдвол <see cref="Account"/> объект, олдохгүй бол null.</returns>
     public async Task<Account?> GetAccount(
         string accountNumber
     )
@@ -154,6 +168,11 @@ public class AccountRepository : IAccountRepository
         );
     }
 
+    /// <summary>
+    /// Тухайн харилцагчид харьяалагдах бүх дансыг уншина.
+    /// </summary>
+    /// <param name="customerId">Данснуудыг нь авах харилцагчийн ID.</param>
+    /// <returns>Харилцагчийн дансны жагсаалт. Данс байхгүй бол хоосон жагсаалт.</returns>
     public async Task<List<Account>> GetAccountsByCustomerId(int customerId)
     {
         using var connection = _db.Connect();
@@ -194,6 +213,12 @@ public class AccountRepository : IAccountRepository
         return accounts;
     }
 
+    /// <summary>
+    /// Харилцагчийн тодорхой дансны үлдэгдлийг шинэчилнэ.
+    /// </summary>
+    /// <param name="customerId">Данс эзэмшигч харилцагчийн ID.</param>
+    /// <param name="accountNumber">Шинэчлэх дансны дугаар.</param>
+    /// <param name="balance">Шинэ үлдэгдэл.</param>
     public async Task UpdateBalance(
         int customerId,
         string accountNumber,
@@ -219,6 +244,11 @@ public class AccountRepository : IAccountRepository
         await command.ExecuteNonQueryAsync();
     }
 
+    /// <summary>
+    /// Харилцагчийн тодорхой дансыг устгана.
+    /// </summary>
+    /// <param name="customerId">Данс эзэмшигч харилцагчийн ID.</param>
+    /// <param name="accountNumber">Устгах дансны дугаар.</param>
     public async Task DeleteAccount(
         int customerId,
         string accountNumber

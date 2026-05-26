@@ -4,10 +4,19 @@ using Shared;
 
 namespace Repository;
 
+/// <summary>
+/// Teller хүснэгттэй ажиллах SQLite repository.
+/// Теллер бүртгэх, нэрээр хайх, бүх теллерийг унших үйлдлүүдийг гүйцэтгэнэ.
+/// </summary>
 public class TellerRepository : ITellerRepository
 {
     private readonly DB _db = new();
 
+    /// <summary>
+    /// Шинэ теллерийг Teller хүснэгтэд нэмнэ.
+    /// </summary>
+    /// <param name="name">Теллерийн нэр.</param>
+    /// <param name="password">Теллерийн нууц үг.</param>
     public async Task AddTeller(string name, string password)
     {
         using var connection = _db.Connect();
@@ -26,6 +35,11 @@ public class TellerRepository : ITellerRepository
         await command.ExecuteNonQueryAsync();
     }
 
+    /// <summary>
+    /// Теллерийг нэрээр хайна.
+    /// </summary>
+    /// <param name="name">Хайх теллерийн нэр.</param>
+    /// <returns>Теллер олдвол <see cref="Teller"/> объект, олдохгүй бол null.</returns>
     public async Task<Teller?> GetTeller(string name)
     {
         using var connection = _db.Connect();
@@ -54,6 +68,10 @@ public class TellerRepository : ITellerRepository
         );
     }
 
+    /// <summary>
+    /// Teller хүснэгтэд байгаа бүх теллерийг уншина.
+    /// </summary>
+    /// <returns>Бүх теллерийн жагсаалт. Теллер байхгүй бол хоосон жагсаалт.</returns>
     public async Task<List<Teller>> GetAllTellers()
     {
         using var connection = _db.Connect();

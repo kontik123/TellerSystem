@@ -60,86 +60,118 @@
                         </Grid>
 
                         <Grid x:Name="CustomerPage" Visibility="Collapsed">
-                            <StackPanel Spacing="18" MaxWidth="520">
-                                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="16" Padding="24">
-                                    <StackPanel Spacing="12">
-                                        <TextBlock Text="Create Customer" FontSize="24" FontWeight="SemiBold"/>
-                                        <TextBox x:Name="CustomerNameBox" Header="Customer name" PlaceholderText="Customer name"/>
-                                        <TextBox x:Name="RegistNumberBox" Header="Register number" PlaceholderText="Register number"/>
-                                        <Button Content="Create customer" Click="AddCustomer_Click"/>
-                                        <TextBlock x:Name="CustomerResultText" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </Border>
+                            <Grid MaxWidth="980" ColumnSpacing="18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="1.2*"/>
+                                </Grid.ColumnDefinitions>
 
-                                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="16" Padding="24">
+                                <StackPanel Spacing="18">
+                                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="22">
+                                        <StackPanel Spacing="12">
+                                            <TextBlock Text="Create Customer" FontSize="22" FontWeight="SemiBold"/>
+                                            <TextBox x:Name="CustomerNameBox" Header="Customer name" PlaceholderText="Customer name"/>
+                                            <TextBox x:Name="RegistNumberBox" Header="Register number" PlaceholderText="Register number"/>
+                                            <Button Content="Create customer" Click="AddCustomer_Click"/>
+                                            <TextBlock x:Name="CustomerResultText" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="22">
+                                        <StackPanel Spacing="12">
+                                            <TextBlock Text="Find Customer" FontSize="22" FontWeight="SemiBold"/>
+                                            <TextBox x:Name="CustomerLookupRegisterBox" Header="Register number" PlaceholderText="Register number"/>
+                                            <Button Content="Find customer" Click="FindCustomer_Click"/>
+                                            <TextBlock x:Name="CustomerLookupResultText" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <Border Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="22" VerticalAlignment="Top">
                                     <StackPanel Spacing="12">
-                                        <TextBlock Text="Create Account" FontSize="24" FontWeight="SemiBold"/>
-                                        <NumberBox x:Name="AccountCustomerIdBox" Header="Customer ID" Minimum="1"/>
-                                        <ComboBox x:Name="AccountTypeBox" Header="Account type" SelectedIndex="0">
-                                            <ComboBoxItem Content="Saving"/>
-                                            <ComboBoxItem Content="Checking"/>
-                                            <ComboBoxItem Content="Loan"/>
-                                        </ComboBox>
-                                        <Button Content="Create account" Click="AddAccount_Click"/>
-                                        <TextBlock x:Name="AccountResultText" TextWrapping="Wrap"/>
+                                        <TextBlock Text="Customer Accounts" FontSize="22" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="CustomerDetailsText" TextWrapping="Wrap"/>
+
+                                        <ListView x:Name="CustomerAccountsList" MaxHeight="260" SelectionMode="None">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Padding="8" ColumnSpacing="12">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="180"/>
+                                                            <ColumnDefinition Width="100"/>
+                                                            <ColumnDefinition Width="120"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <TextBlock Grid.Column="0" Text="{Binding AccountNumber}" FontWeight="SemiBold"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding AccountType}"/>
+                                                        <TextBlock Grid.Column="2" Text="{Binding Balance}"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+
+                                        <StackPanel Spacing="12">
+                                            <TextBlock Text="Create Account" FontSize="20" FontWeight="SemiBold"/>
+                                            <NumberBox x:Name="AccountCustomerIdBox" Header="Customer ID" Minimum="1"/>
+                                            <ComboBox x:Name="AccountTypeBox" Header="Account type" SelectedIndex="0">
+                                                <ComboBoxItem Content="Saving"/>
+                                                <ComboBoxItem Content="Checking"/>
+                                                <ComboBoxItem Content="Loan"/>
+                                            </ComboBox>
+                                            <Button Content="Create account" Click="AddAccount_Click"/>
+                                            <TextBlock x:Name="AccountResultText" TextWrapping="Wrap"/>
+                                        </StackPanel>
                                     </StackPanel>
                                 </Border>
-                            </StackPanel>
+                            </Grid>
                         </Grid>
 
                         <Grid x:Name="TransactionPage" Visibility="Collapsed">
-                            <StackPanel Spacing="18" MaxWidth="560">
-                                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="16" Padding="24">
-                                    <StackPanel Spacing="12">
-                                        <TextBlock Text="Deposit / Withdraw" FontSize="24" FontWeight="SemiBold"/>
-                                        <NumberBox x:Name="TxCustomerIdBox" Header="Customer ID" Minimum="1"/>
-                                        <TextBox x:Name="TxAccountBox" Header="Account number" PlaceholderText="Account number"/>
-                                        <NumberBox x:Name="TxAmountBox" Header="Amount" Minimum="0"/>
-                                        <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <Button Content="Deposit" Click="Deposit_Click"/>
-                                            <Button Content="Withdraw" Click="Withdraw_Click"/>
+                            <Grid MaxWidth="1040" ColumnSpacing="18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="1*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Spacing="18">
+                                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="22">
+                                        <StackPanel Spacing="12">
+                                            <TextBlock Text="Customer" FontSize="22" FontWeight="SemiBold"/>
+                                            <TextBox x:Name="TxRegisterBox" Header="Register number" PlaceholderText="Register number"/>
+                                            <Button Content="Load customer" Click="LoadSourceCustomer_Click"/>
+                                            <TextBlock x:Name="SourceCustomerText" TextWrapping="Wrap"/>
+                                            <ComboBox x:Name="SourceAccountBox" Header="Source account"/>
                                         </StackPanel>
-                                        <TextBlock x:Name="TxResultText" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </Border>
+                                    </Border>
 
-                                <Border
-                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                    CornerRadius="16"
-                                    Padding="24">
+                                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="22">
+                                        <StackPanel Spacing="12">
+                                            <TextBlock Text="Deposit / Withdraw" FontSize="22" FontWeight="SemiBold"/>
+                                            <NumberBox x:Name="TxAmountBox" Header="Amount" Minimum="0"/>
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <Button Content="Deposit" Click="Deposit_Click"/>
+                                                <Button Content="Withdraw" Click="Withdraw_Click"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="TxResultText" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
 
-                                    <StackPanel Spacing="12">
-
-                                        <TextBlock
-                                            Text="Transfer"
-                                            FontSize="24"
-                                            FontWeight="SemiBold"/>
-
-                                        <TextBox
-                                            x:Name="TransferFromAccountBox"
-                                            Header="Source account number"
-                                            PlaceholderText="Source account number"/>
-
-                                        <TextBox
-                                            x:Name="TransferTargetBox"
-                                            Header="Target account number"
-                                            PlaceholderText="Target account number"/>
-
-                                        <NumberBox
-                                            x:Name="TransferAmountBox"
-                                            Header="Transfer amount"
-                                            Minimum="0"/>
-
-                                        <Button
-                                            Content="Transfer money"
-                                            Click="Transfer_Click"/>
-
-                                        <TextBlock
-                                            x:Name="TransferResultText"
-                                            TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="18">
+                                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="22">
+                                        <StackPanel Spacing="12">
+                                            <TextBlock Text="Transfer" FontSize="22" FontWeight="SemiBold"/>
+                                            <TextBox
+                                                x:Name="TargetAccountNumberBox"
+                                                Header="Target account number"
+                                                PlaceholderText="Account number receiving the money"/>
+                                            <NumberBox x:Name="TransferAmountBox" Header="Transfer amount" Minimum="0"/>
+                                            <Button Content="Transfer money" Click="Transfer_Click"/>
+                                            <TextBlock x:Name="TransferResultText" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
                         </Grid>
 
                         <Grid x:Name="RatesPage" Visibility="Collapsed">

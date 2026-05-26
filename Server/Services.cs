@@ -4,8 +4,14 @@ using QueueService;
 
 namespace Services;
 
+/// <summary>
+/// Server төслийн dependency injection бүртгэлийг нэг газар төвлөрүүлнэ.
+/// </summary>
 public static class ServiceCollection
 {
+    /// <summary>
+    /// API, SignalR, repository, queue болон background service-үүдийг бүртгэнэ.
+    /// </summary>
     public static IServiceCollection AddServices(
         this IServiceCollection services)
     {

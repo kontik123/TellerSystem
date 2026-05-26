@@ -5,10 +5,18 @@ using Shared;
 namespace Repository;
 
 
+/// <summary>
+/// CurrencyRate хүснэгттэй ажиллах SQLite repository.
+/// Валютын ханшийн жагсаалт авах болон ханш нэмэх/шинэчлэх үйлдлүүдийг гүйцэтгэнэ.
+/// </summary>
 public class CurrencyRateRepository : ICurrencyRateRepository
 {
     private readonly DB _db = new();
 
+    /// <summary>
+    /// CurrencyRate хүснэгтээс бүх валютын ханшийг кодоор эрэмбэлж уншина.
+    /// </summary>
+    /// <returns>Валютын ханшийн жагсаалт. Ханш байхгүй бол хоосон жагсаалт.</returns>
     public async Task<List<CurrencyRate>> GetAll()
     {
         using var connection = _db.Connect();
@@ -38,6 +46,11 @@ public class CurrencyRateRepository : ICurrencyRateRepository
         return rates;
     }
 
+    /// <summary>
+    /// Валютын ханшийг нэмнэ. Тухайн код өмнө нь байвал ханшийг шинэчилнэ.
+    /// </summary>
+    /// <param name="code">Валютын ISO код.</param>
+    /// <param name="rate">Хадгалах шинэ ханш.</param>
     public async Task Upsert(string code, double rate)
     {
         using var connection = _db.Connect();

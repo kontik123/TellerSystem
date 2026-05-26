@@ -2,6 +2,10 @@ using IRepository;
 
 namespace QueueService;
 
+/// <summary>
+/// Харилцагчийн дугаарын дарааллыг удирдана.
+/// Дугаар нь display protocol-ийн byte талбарт багтахын тулд 1-255 хооронд эргэлдэнэ.
+/// </summary>
 public sealed class CustomerQueue
 {
     private readonly ICustomerQueueRepository _customerQueueRepository;
@@ -14,6 +18,9 @@ public sealed class CustomerQueue
         _customerQueueRepository = customerQueueRepository;
     }
 
+    /// <summary>
+    /// Давхардаагүй дараагийн дугаарыг олж дараалалд нэмнэ.
+    /// </summary>
     public async Task<int> EnqueueCustomer()
     {
         var activeNumbers = await _customerQueueRepository.GetActiveNumbers();
@@ -46,11 +53,17 @@ public sealed class CustomerQueue
         return value;
     }
 
+    /// <summary>
+    /// Хамгийн эхэнд хүлээгдэж буй дугаарыг дуудаж status-ыг Called болгоно.
+    /// </summary>
     public async Task<int?> DequeueCustomer()
     {
         return await _customerQueueRepository.Dequeue();
     }
 
+    /// <summary>
+    /// Дарааллыг цэвэрлэж дараагийн дугаарыг дахин 1-ээс эхлүүлнэ.
+    /// </summary>
     public async Task CleanQueue()
     {
         await _customerQueueRepository.CleanQueue();
